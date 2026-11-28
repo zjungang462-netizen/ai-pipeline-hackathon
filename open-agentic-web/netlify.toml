@@ -3,6 +3,13 @@
   command = "echo 'static Open Agentic Web site'"
 
 [[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
   for = "/agent-manifest.json"
   [headers.values]
     Access-Control-Allow-Origin = "*"

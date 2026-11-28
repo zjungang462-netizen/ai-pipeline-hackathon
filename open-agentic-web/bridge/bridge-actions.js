@@ -1,38 +1,12 @@
 // Shared read-only actions for peer agent sites. No page DOM / tab session state.
 import { trustedHtml } from "../runtime/trusted-types.js";
 
-function shaPreview(text) {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i += 1) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (`00000000${(h >>> 0).toString(16)}`).slice(-8).repeat(8);
-}
-
-const PUBLIC_STATE = {
-  site: {
-    name: "Evidence Gate",
-    product: "AI Pipeline / agent-orchestrator",
-    version: "0.5.10-hackathon",
-    stages: ["report", "code", "test", "review", "approve"],
-    limits: [
-      "Browser demo only",
-      "No real git writes",
-      "Peers may only read public facts through this bridge",
-    ],
-  },
-  seed_run_id: "demo-run-001",
-  public_required_hash: shaPreview("bridge-public-seed"),
-};
-
 class BridgeActions {
-  static CALLERS = [
-    "https://deadline-desk-agent.pages.dev",
-    "https://agentic.runglab.dev",
-  ];
+  // Public evidence reads are open to any caller origin (deny-by-default for writes elsewhere).
+  static EVERY_SITE = ["*"];
 
   static PAGE = new URL("../index.html", import.meta.url).href;
+  static EVIDENCE = new URL("../evidence/judge-smoke.json", import.meta.url).href;
 
   static registerActions(actions) {
     actions.register(BridgeActions.getPipelineStateAction());
@@ -42,10 +16,10 @@ class BridgeActions {
   static getPipelineStateAction() {
     return {
       name: "get_pipeline_state",
-      description: "Read public Evidence Gate facts: product, stages and limits. Does not expose a visitor's private tab approvals. Changes nothing.",
+      description: "Read public Evidence Gate facts and the published judge-smoke evidence summary. Does not expose another visitor's private tab approvals. Changes nothing.",
       effect: "read",
       availability: "bridge",
-      callerOrigins: BridgeActions.CALLERS.length ? BridgeActions.CALLERS : ["*"],
+      callerOrigins: BridgeActions.EVERY_SITE,
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: BridgeActions.readPublicState,
     };
@@ -54,28 +28,63 @@ class BridgeActions {
   static listEvidenceAction() {
     return {
       name: "list_evidence",
-      description: "Read the published demo evidence shape for Evidence Gate. Does not include private visitor approval decisions from another tab.",
+      description: "Read the published judge-smoke stage hashes and statuses. Does not include private visitor approval decisions from another tab.",
       effect: "read",
       availability: "bridge",
-      callerOrigins: BridgeActions.CALLERS.length ? BridgeActions.CALLERS : ["*"],
-      execute: async () => {
-        const page = await BridgeActions.readPage(BridgeActions.PAGE);
-        return {
-          ...PUBLIC_STATE,
-          page_title: page.querySelector("title")?.textContent?.trim() || "Evidence Gate",
-          contact: page.querySelector("#contact")?.textContent?.trim() || "",
-        };
-      },
+      callerOrigins: BridgeActions.EVERY_SITE,
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      execute: BridgeActions.listEvidence,
     };
   }
 
+  static async loadPack() {
+    const res = await fetch(BridgeActions.EVIDENCE, { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(`Evidence pack answered ${res.status}.`);
+    }
+    return res.json();
+  }
+
   static async readPublicState() {
-    const page = await BridgeActions.readPage(BridgeActions.PAGE);
+    const [page, pack] = await Promise.all([
+      BridgeActions.readPage(BridgeActions.PAGE),
+      BridgeActions.loadPack(),
+    ]);
     return {
-      ...PUBLIC_STATE,
+      site: {
+        name: "Evidence Gate",
+        product: pack.product || "AI Pipeline / agent-orchestrator",
+        version: pack.version || "0.5.10-hackathon",
+        stages: Object.keys(pack.stages || {}),
+        limits: [
+          "Browser demo only",
+          "No real git writes",
+          "Public bridge reads only; write approvals stay on the visitor's own page",
+        ],
+      },
+      run_id: pack.run_id,
+      status: pack.status,
+      story: pack.story || null,
+      pack_source: pack.source || null,
       page_title: page.querySelector("title")?.textContent?.trim() || "Evidence Gate",
       contact: page.querySelector("#contact")?.textContent?.trim() || "",
+    };
+  }
+
+  static async listEvidence() {
+    const pack = await BridgeActions.loadPack();
+    const stages = pack.stages || {};
+    return {
+      run_id: pack.run_id,
+      status: pack.status,
+      pack_source: pack.source || null,
+      evidence: Object.entries(stages).map(([name, stage]) => ({
+        stage: name,
+        status: stage.status,
+        artifact_hash: stage.artifact_hash || stage.required_hash || null,
+        exit_code: stage.exit_code ?? null,
+        summary: stage.summary || stage.note || stage.verdict?.summary || null,
+      })),
     };
   }
 
