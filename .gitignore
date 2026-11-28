@@ -70,3 +70,6 @@ Thumbs.db
 /ci-evidence/
 /ci-evidence-full/
 /ci-benchmark/
+
+# Local Netlify folder
+.netlify
