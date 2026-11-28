@@ -17,20 +17,20 @@
 
 ## 已验收
 
-1. **公网 HTTPS**：https://zjungang462-netizen.github.io/ai-pipeline-hackathon/  
-2. **BYOK**：Otari 已连通  
-3. **审批闭环**：浏览器确认后 `approve → approved`  
-4. **Peer**：Deadline Desk 出站调用成功；RungLab 校验表单已提交  
-5. **真证据包**：`evidence/judge-smoke.json`（离线 `verify_judge_demo` SHA-256）  
-6. **双语**：页头 `中文/EN` 切换（`i18n.js`）  
-7. **可复用组件**：`embed/evidence-board.js`  
-8. **CORS 配置**：`netlify.toml` + `_headers`（需你本地 `netlify login && npx netlify deploy --dir=open-agentic-web --prod`）
+1. **公网 HTTPS（主站）**：https://evidence-gate-oaw.netlify.app/（HSTS + CORS `*` on public JSON）  
+2. **镜像**：https://zjungang462-netizen.github.io/ai-pipeline-hackathon/（评审请用 Netlify）  
+3. **BYOK**：Otari 已连通  
+4. **审批闭环**：`approve_stage` = `irreversible`，浏览器确认后 `approve → approved`  
+5. **Peer**：Deadline Desk 出站调用成功；RungLab Trust Peer 已接入  
+6. **真证据包**：`evidence/judge-smoke.json`（离线 `verify_judge_demo` SHA-256）  
+7. **双语**：页头 `中文/EN` 切换（`i18n.js`）  
+8. **可复用组件**：`embed/evidence-board.js`  
+9. **Bridge 公开读**：`get_pipeline_state` / `list_evidence` → `callerOrigins: ["*"]`，读真 evidence pack  
 
 ## 你还差两步（我无法代劳）
 
 1. **录 ≤2 分钟真人讲解视频**（口播脚本见 `SUBMISSION.md`）并上传 YouTube  
-2. **DevPost 提交**（文案与 URL 已写在 `SUBMISSION.md`）  
-3. **（推荐）Netlify 部署** 以获得完整入站 CORS
+2. **DevPost 提交**（文案与 URL 已写在 `SUBMISSION.md`）
 
 ## 差异化故事（评审口径）
 

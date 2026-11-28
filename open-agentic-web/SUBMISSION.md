@@ -40,5 +40,4 @@ HTML/CSS/JS, nsDeploy browser runtime (Apache-2.0), Neuro SAN-style network JSON
 ## What YOU still must do
 
 1. Record the YouTube video with your own voice (contest forbids AI-narrated demo).  
-2. Submit on DevPost with the URLs above.  
-3. (Recommended) `npx netlify deploy --dir=open-agentic-web --prod` after `netlify login` for full inbound CORS.
+2. Submit on DevPost with the URLs above (primary site is already on Netlify with inbound CORS).
