@@ -3,10 +3,10 @@
 ## URLs
 
 - GitHub repo: https://github.com/zjungang462-netizen/ai-pipeline-hackathon
-- Live site (GitHub Pages): https://zjungang462-netizen.github.io/ai-pipeline-hackathon/
-- Manifest: https://zjungang462-netizen.github.io/ai-pipeline-hackathon/agent-manifest.json
-- Evidence pack: https://zjungang462-netizen.github.io/ai-pipeline-hackathon/evidence/judge-smoke.json
-- Prefer Netlify/Cloudflare mirror for inbound CORS (see `netlify.toml` / `_headers`)
+- **Primary live site (Netlify, inbound CORS):** https://evidence-gate-oaw.netlify.app/
+- Manifest: https://evidence-gate-oaw.netlify.app/agent-manifest.json
+- Evidence pack: https://evidence-gate-oaw.netlify.app/evidence/judge-smoke.json
+- Mirror (GitHub Pages): https://zjungang462-netizen.github.io/ai-pipeline-hackathon/
 
 ## Elevator pitch (EN)
 
