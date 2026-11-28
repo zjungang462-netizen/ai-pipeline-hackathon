@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "evidence_gate",
+      "front_man": "evidence_gate_assistant",
+      "aliases": [
+        "evidence_gate",
+        "evidence_gate_assistant"
+      ],
+      "url": "evidence_gate"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

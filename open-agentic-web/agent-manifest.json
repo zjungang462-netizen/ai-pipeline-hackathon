@@ -1,0 +1,90 @@
+{
+  "brand": "Evidence Gate",
+  "networks": [
+    {
+      "name": "evidence_gate",
+      "front_man": "evidence_gate_assistant",
+      "hocon": "./evidence_gate.network.json",
+      "description": "Inspect a browser-local evidence-first demo pipeline, compare stage hashes, and approve or reject with visitor confirmation. Can ask Deadline Desk and RungLab Trust Peer after consent.",
+      "tags": [
+        "agentified-website",
+        "governance",
+        "evidence",
+        "approval"
+      ],
+      "sample_queries": [
+        "What stages does this demo run have?",
+        "List the evidence hashes.",
+        "Show the diff and approval_required_hash.",
+        "Approve the gate with the required hash.",
+        "Ask Deadline Desk which AI hackathons close soon.",
+        "Ask RungLab to validate this site's agent-manifest.json against MVP 0.3.",
+        "Can you deploy this to production?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://deadline-desk-agent.pages.dev",
+    "https://agentic.runglab.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only Deadline Desk and RungLab Trust Peer after the visitor agrees, plus page-local Evidence Gate actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "evidence_gate",
+    "front_man": "evidence_gate_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "evidence_gate",
+        "front_man": "evidence_gate_assistant",
+        "aliases": [
+          "evidence_gate",
+          "evidence_gate_assistant"
+        ],
+        "url": "evidence_gate"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_pipeline_state",
+      "list_evidence",
+      "get_diff_summary",
+      "request_approval",
+      "approve_stage",
+      "reject_stage",
+      "reset_demo"
+    ]
+  }
+}

@@ -4,6 +4,8 @@
 
 基于证据链、确定性测试门禁与人工哈希审批的多智能体研发流水线编排器与本机协作工作台（当前版本 **v0.5.10**，Python 3.11+ 标准库零第三方运行时依赖）。
 
+> **Open Agentic Web Challenge**：浏览器端参赛骨架见 [`open-agentic-web/`](open-agentic-web/)（Evidence Gate + 官方 runtime），改造清单见 [`open-agentic-web/CHECKLIST.md`](open-agentic-web/CHECKLIST.md)。
+
 ---
 
 ## 核心特性

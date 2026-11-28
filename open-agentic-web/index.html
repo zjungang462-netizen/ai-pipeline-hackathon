@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Evidence Gate: an Open Agentic Web demo of hash-locked multi-agent delivery approvals.">
+    <title>Evidence Gate · Open Agentic Web</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#">Evidence <span>Gate</span></a>
+      <nav aria-label="Main">
+        <a href="#board">Board</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#assistant">Assistant</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="welcome">
+        <p class="eyebrow">Open Agentic Web · browser-local demo</p>
+        <h1 id="welcome">Evidence before trust.</h1>
+        <p class="lede">
+          A portable agent network that treats stage hashes, real test exit codes, and
+          human approval as first-class tools — running in your browser with your own LLM key.
+          After consent it can ask Deadline Desk and RungLab Trust Peer.
+        </p>
+        <p class="demo-note" id="contact">
+          Demo only: no real git writes, no deploy, no payment. Product lineage:
+          AI Pipeline <code>agent-orchestrator</code> v0.5.10.
+        </p>
+      </section>
+
+      <section id="board" class="panel" aria-labelledby="board-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="board-heading">Pipeline board</h2>
+            <p id="run-meta" class="meta">Loading…</p>
+          </div>
+          <button type="button" id="reset-demo">Reset demo</button>
+        </div>
+        <div id="stage-board" class="stage-board"></div>
+      </section>
+
+      <section id="evidence" class="panel" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading">Evidence list</h2>
+        <p>Public facts other agents may read through the action bridge once peers are linked.</p>
+        <ul id="evidence-list" class="evidence-list"></ul>
+      </section>
+
+      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Evidence Gate</h2>
+        <p>
+          Ask about stages, hashes, and the pending approval. Irreversible approve calls
+          require your confirmation in the browser.
+        </p>
+        <p class="assistant-note">
+          Your messages and this page's demo data go to the LLM provider you choose below.
+          This site does not pay for model calls.
+        </p>
+        <p id="assistant-status" role="status">Connecting the assistant…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Evidence Gate · Open Agentic Web Challenge scaffold ·
+      <a href="./agent-manifest.json">agent-manifest.json</a> ·
+      <a href="./CHECKLIST.md">extension checklist</a>
+    </footer>
+  </body>
+</html>
