@@ -15,28 +15,22 @@
 | `.well-known` | `.well-known/nsdeploy.json`、`nsdeploy-agent.json` |
 | Action bridge | `bridge/action-bridge.html` + `bridge-actions.js` |
 
-## 下一步（参赛前必做）
+## 已验收
 
-1. **公网 HTTPS 部署**  
-   - GitHub Actions 已配置：推送 `open-agentic-web/**` 到 `main` 即部署 Pages  
-   - 预期 URL：`https://zjungang462-netizen.github.io/ai-pipeline-hackathon/`  
-   - 注意：GitHub Pages **不读** `_headers`，入站 CORS 较弱；出站调用 peer（Deadline Desk / RungLab）不受影响。若要被其它站回调，再迁 Cloudflare/Netlify（已放 `_headers`）
+1. **公网 HTTPS**：https://zjungang462-netizen.github.io/ai-pipeline-hackathon/  
+2. **BYOK**：Otari 已连通  
+3. **审批闭环**：浏览器确认后 `approve → approved`  
+4. **Peer**：Deadline Desk 出站调用成功；RungLab 校验表单已提交  
+5. **真证据包**：`evidence/judge-smoke.json`（离线 `verify_judge_demo` SHA-256）  
+6. **双语**：页头 `中文/EN` 切换（`i18n.js`）  
+7. **可复用组件**：`embed/evidence-board.js`  
+8. **CORS 配置**：`netlify.toml` + `_headers`（需你本地 `netlify login && npx netlify deploy --dir=open-agentic-web --prod`）
 
-2. **真实 BYOK 联调**  
-   - DevPost 可领 Mozilla Otari 额度；或在 settings 里用 OpenRouter / 其它允许浏览器 CORS 的 OpenAI 兼容端点  
-   - 录 ≤2 分钟真人演示视频（浏览器内操作 + 讲解，含一次 peer consent）
+## 你还差两步（我无法代劳）
 
-3. **Peer 互连（已接线，待公网验收）**  
-   - `https://deadline-desk-agent.pages.dev`（竞赛/截止日）  
-   - `https://agentic.runglab.dev`（manifest / MCP 校验）
-
-4. **（可选）把本地 orchestrator 接成增强后端**  
-   - 保持「浏览器可跑」为达标面；Python 流水线只做同源 MCP / 只读证据 API  
-   - 不要把「必须起本机 dashboard」写成参赛主路径
-
-5. **提交物料**  
-   - 公网 URL、项目说明、截图、YouTube 演示链接  
-   - 仓库保持开源（比赛要求作品开源；当前 GitHub 私有仓需在提交前改为 public 或另开 public 镜像）
+1. **录 ≤2 分钟真人讲解视频**（口播脚本见 `SUBMISSION.md`）并上传 YouTube  
+2. **DevPost 提交**（文案与 URL 已写在 `SUBMISSION.md`）  
+3. **（推荐）Netlify 部署** 以获得完整入站 CORS
 
 ## 差异化故事（评审口径）
 
