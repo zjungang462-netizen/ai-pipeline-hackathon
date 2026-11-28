@@ -1,0 +1,47 @@
+{
+  "source": "agent-orchestrator/scripts/verify_judge_demo.py",
+  "run_id": "judge-smoke",
+  "product": "AI Pipeline / agent-orchestrator",
+  "version": "0.5.10-hackathon",
+  "exported_at": "2026-11-28T16:38:26.731354+00:00",
+  "status": "awaiting_approval",
+  "story": "Offline judge demo: first test failed (exit 1), coding repaired, second test passed (exit 0), review passed, approval gate reached.",
+  "stages": {
+    "report": {
+      "status": "passed",
+      "artifact_hash": "467449ff642af84ee3afe28bbf061e72341ee75f806ed2991c259b6398472aa2",
+      "summary": "Build demo module through evidence-gated stages."
+    },
+    "code": {
+      "status": "passed",
+      "artifact_hash": "85a9117971780d56276ccb58771211c52b424f88255cb6a0a6263113820bec00",
+      "files": [
+        "stages/coding/attempts/2/final_text.txt"
+      ],
+      "diff": "OFFLINE SCRIPTED DEMO — not model output\nCoding attempt 2: repair from persisted test feedback.",
+      "attempts": 2
+    },
+    "test": {
+      "status": "passed",
+      "artifact_hash": "997ef2c7ae9b4bb7e487a3f8df18e91553a7604f7afd5e48058064326ae4f666",
+      "exit_code": 0,
+      "log": "attempt1 exit=1 (assertion failed)\nattempt2 exit=0\nReal normalize assertions passed\r\n",
+      "first_exit_code": 1
+    },
+    "review": {
+      "status": "passed",
+      "artifact_hash": "ad015a914d3bb81ed3681e01fdfd4cbcd1b26e577969210e2b78a296c113e273",
+      "verdict": {
+        "pass": true,
+        "issues": [],
+        "summary": "Judge-demo review_verdict.json: pass with empty issues."
+      }
+    },
+    "approve": {
+      "status": "pending",
+      "required_hash": "f9a31c960c6698e32bdf6e8cc036a4ecc2d00f5a1f0ed29c5ee9eab547f21e56",
+      "approved_hash": null,
+      "note": null
+    }
+  }
+}

@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <script type="module" src="i18n.js"></script>
     <script type="module" src="app.js"></script>
     <script type="module" src="site.js"></script>
   </head>
@@ -16,61 +17,70 @@
     <header class="top">
       <a class="brand" href="#">Evidence <span>Gate</span></a>
       <nav aria-label="Main">
-        <a href="#board">Board</a>
-        <a href="#evidence">Evidence</a>
-        <a href="#assistant">Assistant</a>
+        <a href="#board" data-i18n="navBoard">Board</a>
+        <a href="#evidence" data-i18n="navEvidence">Evidence</a>
+        <a href="#assistant" data-i18n="navAssistant">Assistant</a>
+        <button type="button" id="lang-toggle" data-i18n="langToggle">中文</button>
       </nav>
     </header>
 
     <main>
       <section class="hero" aria-labelledby="welcome">
-        <p class="eyebrow">Open Agentic Web · browser-local demo</p>
-        <h1 id="welcome">Evidence before trust.</h1>
-        <p class="lede">
+        <p class="eyebrow" data-i18n="eyebrow">Open Agentic Web · browser-local demo</p>
+        <h1 id="welcome" data-i18n="heroTitle">Evidence before trust.</h1>
+        <p class="lede" data-i18n="heroLead">
           A portable agent network that treats stage hashes, real test exit codes, and
           human approval as first-class tools — running in your browser with your own LLM key.
           After consent it can ask Deadline Desk and RungLab Trust Peer.
         </p>
-        <p class="demo-note" id="contact">
+        <p class="demo-note" id="contact" data-i18n="demoNote">
           Demo only: no real git writes, no deploy, no payment. Product lineage:
-          AI Pipeline <code>agent-orchestrator</code> v0.5.10.
+          AI Pipeline <code>agent-orchestrator</code> v0.5.10. Board hashes come from the offline judge-smoke evidence pack.
         </p>
       </section>
 
       <section id="board" class="panel" aria-labelledby="board-heading">
         <div class="panel-head">
           <div>
-            <h2 id="board-heading">Pipeline board</h2>
+            <h2 id="board-heading" data-i18n="boardTitle">Pipeline board</h2>
             <p id="run-meta" class="meta">Loading…</p>
           </div>
-          <button type="button" id="reset-demo">Reset demo</button>
+          <button type="button" id="reset-demo" data-i18n="reset">Reset demo</button>
         </div>
         <div id="stage-board" class="stage-board"></div>
       </section>
 
       <section id="evidence" class="panel" aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading">Evidence list</h2>
-        <p>Public facts other agents may read through the action bridge once peers are linked.</p>
+        <h2 id="evidence-heading" data-i18n="evidenceTitle">Evidence list</h2>
+        <p data-i18n="evidenceLead">Public facts other agents may read through the action bridge once peers are linked.</p>
         <ul id="evidence-list" class="evidence-list"></ul>
       </section>
 
+      <section id="embed" class="panel" aria-labelledby="embed-heading">
+        <h2 id="embed-heading" data-i18n="embedTitle">Reusable embed</h2>
+        <p data-i18n="embedLead">Other sites can drop in the evidence board widget from /embed/evidence-board.js.</p>
+        <pre class="embed-snippet"><code>import { mountEvidenceBoard } from "./embed/evidence-board.js";
+await mountEvidenceBoard("#eg-board", { evidenceUrl: "./evidence/judge-smoke.json" });</code></pre>
+        <div id="eg-board"></div>
+      </section>
+
       <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask Evidence Gate</h2>
-        <p>
+        <h2 id="assistant-heading" data-i18n="assistantTitle">Ask Evidence Gate</h2>
+        <p data-i18n="assistantLead">
           Ask about stages, hashes, and the pending approval. Irreversible approve calls
           require your confirmation in the browser.
         </p>
-        <p class="assistant-note">
+        <p class="assistant-note" data-i18n="assistantNote">
           Your messages and this page's demo data go to the LLM provider you choose below.
           This site does not pay for model calls.
         </p>
-        <p id="assistant-status" role="status">Connecting the assistant…</p>
+        <p id="assistant-status" role="status" data-i18n="connecting">Connecting the assistant…</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-tools">
             <div data-ns-slot="agents"></div>
             <details class="assistant-settings">
-              <summary>AI model settings</summary>
+              <summary data-i18n="settings">AI model settings</summary>
               <div data-ns-slot="settings"></div>
             </details>
           </div>
@@ -80,9 +90,15 @@
     </main>
 
     <footer>
-      Evidence Gate · Open Agentic Web Challenge scaffold ·
+      Evidence Gate · Open Agentic Web Challenge ·
       <a href="./agent-manifest.json">agent-manifest.json</a> ·
-      <a href="./CHECKLIST.md">extension checklist</a>
+      <a href="./evidence/judge-smoke.json">judge-smoke evidence</a> ·
+      <a href="./CHECKLIST.md">checklist</a> ·
+      <a href="./SUBMISSION.md">submission kit</a>
     </footer>
+    <script type="module">
+      import { mountEvidenceBoard } from "./embed/evidence-board.js";
+      mountEvidenceBoard("#eg-board").catch((err) => console.warn(err));
+    </script>
   </body>
 </html>

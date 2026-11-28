@@ -181,6 +181,20 @@ button:hover, #reset-demo:hover {
   color: var(--muted);
 }
 
+.embed-snippet {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+#lang-toggle {
+  margin-left: 0.25rem;
+}
+
 footer {
   border-top: 1px solid var(--line);
   padding: 1.25rem 1.5rem 2rem;

@@ -105,7 +105,7 @@ class SiteActions {
       description: "Reset the in-tab demo run to the seeded awaiting_approval state. Call only when the visitor asks to start over.",
       effect: "write",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: () => App.page.resetDemo(),
+      execute: async () => App.page.resetDemo(),
     };
   }
 }

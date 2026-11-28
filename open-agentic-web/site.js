@@ -4,7 +4,7 @@ import { App } from "./app.js";
  * Boots the nsDeploy browser runtime against this folder's manifest and actions.
  */
 export class AssistantMount {
-  static GREETING = "I can explain this Evidence Gate demo run, list stage hashes, approve or reject the pending gate with your confirmation, and after you agree I can ask Deadline Desk or RungLab Trust Peer. I do not edit real repositories.";
+  static GREETING = "I can explain this Evidence Gate run backed by the offline judge-smoke SHA-256 pack, list stage hashes, approve or reject the pending gate with your confirmation, and after you agree I can ask Deadline Desk or RungLab Trust Peer. I do not edit real repositories.";
 
   static DIALOGS = {
     approve_stage: {

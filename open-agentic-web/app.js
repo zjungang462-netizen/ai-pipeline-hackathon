@@ -1,19 +1,18 @@
 /**
- * Browser-local demo store for the Evidence Gate agentic site.
- * Mirrors AI Pipeline ideas (stages, hashes, approvals) without a Python backend.
+ * Browser-local Evidence Gate store.
+ * Prefers real offline judge-smoke SHA-256 evidence; falls back to a seeded demo.
  */
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
 function shaPreview(text) {
-  // Deterministic demo fingerprint (not a security hash).
   let h = 2166136261;
   for (let i = 0; i < text.length; i += 1) {
     h ^= text.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
   return (`00000000${(h >>> 0).toString(16)}`).slice(-8).repeat(8);
-}
-
-function clone(value) {
-  return JSON.parse(JSON.stringify(value));
 }
 
 class PipelineStore {
@@ -37,62 +36,28 @@ class PipelineStore {
         "Cross-site writes are refused; peers may only read public state",
       ],
     };
-    this.run = PipelineStore.seedRun();
+    this.packSource = "seeded-demo";
+    this.run = PipelineStore.fallbackRun();
     this.history = [];
     this.listeners = new Set();
+    this.ready = this.loadEvidencePack();
   }
 
-  static seedRun() {
+  static fallbackRun() {
     const now = new Date().toISOString();
-    const codeDiff = [
-      "--- a/agent-orchestrator/orchestrator/demo_gate.py",
-      "+++ b/agent-orchestrator/orchestrator/demo_gate.py",
-      "@@ -1,3 +1,8 @@",
-      "+def evidence_ready(manifest_hash: str, approval_hash: str) -> bool:",
-      "+    return bool(manifest_hash) and manifest_hash == approval_hash",
-      "+",
-      " def main():",
-      "-    print('todo')",
-      "+    print('gate-ok')",
-    ].join("\n");
-    const testLog = [
-      "test_evidence_ready_matches ... ok",
-      "test_reject_on_hash_drift ... ok",
-      "2 passed in 0.04s",
-    ].join("\n");
-    const review = {
-      pass: true,
-      issues: [],
-      summary: "Diff stays inside allowlist; tests green; approval still required.",
-    };
+    const codeDiff = "fallback demo_gate.py patch";
+    const testLog = "2 passed";
+    const review = { pass: true, issues: [], summary: "Fallback seeded review." };
     return {
       run_id: "demo-run-001",
       status: "awaiting_approval",
       created_at: now,
       updated_at: now,
       stages: {
-        report: {
-          status: "passed",
-          artifact_hash: shaPreview("report:demo-run-001"),
-          summary: "Build a hash-locked approval gate for browser agents.",
-        },
-        code: {
-          status: "passed",
-          artifact_hash: shaPreview(codeDiff),
-          files: ["agent-orchestrator/orchestrator/demo_gate.py"],
-          diff: codeDiff,
-        },
-        test: {
-          status: "passed",
-          artifact_hash: shaPreview(testLog),
-          exit_code: 0,
-          log: testLog,
-        },
-        review: {
-          status: "passed",
-          artifact_hash: shaPreview(JSON.stringify(review)),
-          verdict: review,
-        },
+        report: { status: "passed", artifact_hash: shaPreview("report"), summary: "Fallback report." },
+        code: { status: "passed", artifact_hash: shaPreview(codeDiff), files: ["demo_gate.py"], diff: codeDiff },
+        test: { status: "passed", artifact_hash: shaPreview(testLog), exit_code: 0, log: testLog },
+        review: { status: "passed", artifact_hash: shaPreview(JSON.stringify(review)), verdict: review },
         approve: {
           status: "pending",
           required_hash: shaPreview(codeDiff + testLog + JSON.stringify(review)),
@@ -101,6 +66,47 @@ class PipelineStore {
         },
       },
     };
+  }
+
+  static fromPack(pack) {
+    const stages = pack.stages || {};
+    return {
+      run_id: pack.run_id || "judge-smoke",
+      status: pack.status || "awaiting_approval",
+      created_at: pack.exported_at || new Date().toISOString(),
+      updated_at: pack.exported_at || new Date().toISOString(),
+      story: pack.story || "",
+      stages: {
+        report: stages.report,
+        code: stages.code,
+        test: stages.test,
+        review: stages.review,
+        approve: stages.approve,
+      },
+    };
+  }
+
+  async loadEvidencePack() {
+    try {
+      const url = new URL("./evidence/judge-smoke.json", import.meta.url).href;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const pack = await res.json();
+      this.packSource = pack.source || "judge-smoke.json";
+      this.run = PipelineStore.fromPack(pack);
+      this.history = [];
+      this.version = 1;
+      this.emit();
+      return true;
+    } catch (error) {
+      console.warn("Evidence pack load failed; using seeded demo.", error);
+      this.packSource = "seeded-demo";
+      this.run = PipelineStore.fallbackRun();
+      this.emit();
+      return false;
+    }
   }
 
   subscribe(listener) {
@@ -120,6 +126,7 @@ class PipelineStore {
       run: clone(this.run),
       history: clone(this.history),
       version: this.version,
+      pack_source: this.packSource,
       clock: new Date().toISOString(),
     };
   }
@@ -129,6 +136,7 @@ class PipelineStore {
     return {
       run_id: this.run.run_id,
       version: this.version,
+      pack_source: this.packSource,
       evidence: Object.entries(stages).map(([name, stage]) => ({
         stage: name,
         status: stage.status,
@@ -143,11 +151,14 @@ class PipelineStore {
     const code = this.run.stages.code;
     return {
       run_id: this.run.run_id,
+      pack_source: this.packSource,
+      story: this.run.story || null,
       files: code.files,
       artifact_hash: code.artifact_hash,
       unified_diff: code.diff,
       test_exit_code: this.run.stages.test.exit_code,
-      review_pass: this.run.stages.review.verdict.pass,
+      first_test_exit_code: this.run.stages.test.first_exit_code ?? null,
+      review_pass: this.run.stages.review.verdict?.pass,
       approval_required_hash: this.run.stages.approve.required_hash,
       approval_status: this.run.stages.approve.status,
     };
@@ -217,9 +228,8 @@ class PipelineStore {
     return { ok: true, result: this.getState() };
   }
 
-  resetDemo() {
-    this.run = PipelineStore.seedRun();
-    this.history = [];
+  async resetDemo() {
+    await this.loadEvidencePack();
     this.version += 1;
     this.emit();
     return { ok: true, result: this.getState() };
@@ -237,7 +247,7 @@ function renderBoard(state) {
   if (!board || !meta || !evidence) {
     return;
   }
-  meta.textContent = `run ${state.run.run_id} · ${state.run.status} · v${state.version}`;
+  meta.textContent = `run ${state.run.run_id} · ${state.run.status} · v${state.version} · ${state.pack_source}`;
   board.innerHTML = "";
   for (const name of state.site.stages) {
     const stage = state.run.stages[name];
@@ -256,6 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const refresh = () => renderBoard(App.page.getState());
   App.page.subscribe(refresh);
   refresh();
+  App.page.ready.then(refresh);
   document.querySelector("#reset-demo")?.addEventListener("click", () => {
     App.page.resetDemo();
   });

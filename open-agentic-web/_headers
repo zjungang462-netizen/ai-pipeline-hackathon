@@ -19,6 +19,16 @@
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
   Cache-Control: no-cache
 
+/evidence/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Cache-Control: no-cache
+
+/embed/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Cache-Control: no-cache
+
 /.well-known/*
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
