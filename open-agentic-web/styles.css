@@ -101,6 +101,8 @@ main {
 }
 .panel h2 { margin: 0 0 0.35rem; font-size: 1.2rem; }
 .meta { margin: 0; color: var(--muted); font-family: var(--mono); font-size: 0.82rem; }
+.pack-warning { margin: 0.4rem 0 0; padding: 0.4rem 0.6rem; border: 1px solid #f59e0b; border-radius: 8px; color: #f59e0b; font-size: 0.85rem; }
+.pack-warning[hidden] { display: none; }
 
 button, #reset-demo {
   font: inherit;

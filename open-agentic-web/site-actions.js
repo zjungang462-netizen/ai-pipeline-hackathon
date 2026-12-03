@@ -46,7 +46,7 @@ class SiteActions {
   static requestApprovalAction() {
     return {
       name: "request_approval",
-      description: "Mark the demo run as awaiting human approval and attach a short note. Does not approve. Call only when the visitor asks.",
+      description: "Mark the demo run as awaiting human approval and attach a short note. Does not approve and changes no evidence. Call only when the visitor asks.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -85,8 +85,8 @@ class SiteActions {
   static rejectStageAction() {
     return {
       name: "reject_stage",
-      description: "Reject the pending approval with a required reason. Call only when the visitor asks to reject.",
-      effect: "write",
+      description: "Reject the pending approval with a required reason. A rejected run cannot be approved until the visitor resets the demo. Visitor must confirm in the browser. Call only when the visitor asks to reject.",
+      effect: "irreversible",
       inputSchema: {
         type: "object",
         additionalProperties: false,
@@ -102,8 +102,8 @@ class SiteActions {
   static resetDemoAction() {
     return {
       name: "reset_demo",
-      description: "Reset the in-tab demo run to the seeded awaiting_approval state. Call only when the visitor asks to start over.",
-      effect: "write",
+      description: "Discard this tab's approval or rejection and reload the published demo run. Visitor must confirm in the browser. Call only when the visitor asks to start over.",
+      effect: "irreversible",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: async () => App.page.resetDemo(),
     };

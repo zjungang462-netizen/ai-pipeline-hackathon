@@ -35,7 +35,7 @@
         </p>
         <p class="demo-note" id="contact" data-i18n="demoNote">
           Demo only: no real git writes, no deploy, no payment. Product lineage:
-          AI Pipeline <code>agent-orchestrator</code> v0.5.10. Board hashes come from the offline judge-smoke evidence pack.
+          AI Pipeline agent-orchestrator v0.5.10. Board hashes come from the offline judge-smoke evidence pack.
         </p>
       </section>
 
@@ -44,6 +44,7 @@
           <div>
             <h2 id="board-heading" data-i18n="boardTitle">Pipeline board</h2>
             <p id="run-meta" class="meta">Loading…</p>
+            <p id="pack-warning" class="pack-warning" role="alert" data-i18n="packWarning" hidden>Evidence pack failed to load. The board shows placeholder fingerprints (not SHA-256), not real judge evidence.</p>
           </div>
           <button type="button" id="reset-demo" data-i18n="reset">Reset demo</button>
         </div>
@@ -67,8 +68,8 @@ await mountEvidenceBoard("#eg-board", { evidenceUrl: "./evidence/judge-smoke.jso
       <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading" data-i18n="assistantTitle">Ask Evidence Gate</h2>
         <p data-i18n="assistantLead">
-          Ask about stages, hashes, and the pending approval. Irreversible approve calls
-          require your confirmation in the browser.
+          Ask about stages, hashes, and the pending approval. Approve, reject, and reset
+          each ask for your confirmation in the browser first.
         </p>
         <p class="assistant-note" data-i18n="assistantNote">
           Your messages and this page's demo data go to the LLM provider you choose below.

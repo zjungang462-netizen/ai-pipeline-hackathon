@@ -8,6 +8,11 @@ class BridgeActions {
   static PAGE = new URL("../index.html", import.meta.url).href;
   static EVIDENCE = new URL("../evidence/judge-smoke.json", import.meta.url).href;
 
+  // Peers always read the published pack. A visitor's in-tab approve/reject/reset never
+  // changes these results, so every response says which view it is.
+  static SCOPE = "published-pack";
+  static SCOPE_NOTE = "Published judge-smoke pack only. Approvals, rejections and resets made in a visitor's own browser tab are private and are not reflected here.";
+
   static registerActions(actions) {
     actions.register(BridgeActions.getPipelineStateAction());
     actions.register(BridgeActions.listEvidenceAction());
@@ -51,6 +56,8 @@ class BridgeActions {
       BridgeActions.loadPack(),
     ]);
     return {
+      scope: BridgeActions.SCOPE,
+      scope_note: BridgeActions.SCOPE_NOTE,
       site: {
         name: "Evidence Gate",
         product: pack.product || "AI Pipeline / agent-orchestrator",
@@ -75,6 +82,8 @@ class BridgeActions {
     const pack = await BridgeActions.loadPack();
     const stages = pack.stages || {};
     return {
+      scope: BridgeActions.SCOPE,
+      scope_note: BridgeActions.SCOPE_NOTE,
       run_id: pack.run_id,
       status: pack.status,
       pack_source: pack.source || null,

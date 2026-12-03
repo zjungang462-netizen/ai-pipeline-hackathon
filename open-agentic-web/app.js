@@ -6,13 +6,15 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function shaPreview(text) {
+// Placeholder fingerprint used ONLY when the published pack cannot load. It is deliberately
+// not SHA-256 shaped, so it can never be mistaken for real evidence.
+function placeholderHash(text) {
   let h = 2166136261;
   for (let i = 0; i < text.length; i += 1) {
     h ^= text.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
-  return (`00000000${(h >>> 0).toString(16)}`).slice(-8).repeat(8);
+  return `placeholder-fnv1a-${(h >>> 0).toString(16).padStart(8, "0")}`;
 }
 
 class PipelineStore {
@@ -37,6 +39,7 @@ class PipelineStore {
       ],
     };
     this.packSource = "seeded-demo";
+    this.packState = "loading";
     this.run = PipelineStore.fallbackRun();
     this.history = [];
     this.listeners = new Set();
@@ -54,13 +57,13 @@ class PipelineStore {
       created_at: now,
       updated_at: now,
       stages: {
-        report: { status: "passed", artifact_hash: shaPreview("report"), summary: "Fallback report." },
-        code: { status: "passed", artifact_hash: shaPreview(codeDiff), files: ["demo_gate.py"], diff: codeDiff },
-        test: { status: "passed", artifact_hash: shaPreview(testLog), exit_code: 0, log: testLog },
-        review: { status: "passed", artifact_hash: shaPreview(JSON.stringify(review)), verdict: review },
+        report: { status: "passed", artifact_hash: placeholderHash("report"), summary: "Placeholder report (pack not loaded)." },
+        code: { status: "passed", artifact_hash: placeholderHash(codeDiff), files: ["demo_gate.py"], diff: codeDiff },
+        test: { status: "passed", artifact_hash: placeholderHash(testLog), exit_code: 0, log: testLog },
+        review: { status: "passed", artifact_hash: placeholderHash(JSON.stringify(review)), verdict: review },
         approve: {
           status: "pending",
-          required_hash: shaPreview(codeDiff + testLog + JSON.stringify(review)),
+          required_hash: placeholderHash(codeDiff + testLog + JSON.stringify(review)),
           approved_hash: null,
           note: null,
         },
@@ -94,16 +97,22 @@ class PipelineStore {
         throw new Error(`HTTP ${res.status}`);
       }
       const pack = await res.json();
+      if (!pack?.stages?.approve?.required_hash) {
+        throw new Error("Evidence pack is missing stages.approve.required_hash");
+      }
       this.packSource = pack.source || "judge-smoke.json";
+      this.packState = "loaded";
       this.run = PipelineStore.fromPack(pack);
       this.history = [];
       this.version = 1;
       this.emit();
       return true;
     } catch (error) {
-      console.warn("Evidence pack load failed; using seeded demo.", error);
+      console.warn("Evidence pack load failed; showing placeholder demo.", error);
       this.packSource = "seeded-demo";
+      this.packState = "fallback";
       this.run = PipelineStore.fallbackRun();
+      this.history = [];
       this.emit();
       return false;
     }
@@ -127,6 +136,7 @@ class PipelineStore {
       history: clone(this.history),
       version: this.version,
       pack_source: this.packSource,
+      pack_state: this.packState,
       clock: new Date().toISOString(),
     };
   }
@@ -168,6 +178,9 @@ class PipelineStore {
     if (this.run.stages.approve.status === "approved") {
       return { ok: false, reason: "This demo run is already approved.", field: "status" };
     }
+    if (this.run.stages.approve.status === "rejected") {
+      return { ok: false, reason: "This run was rejected in this tab. Reset the demo to start over.", field: "status" };
+    }
     this.run.stages.approve.status = "pending";
     this.run.stages.approve.note = String(note || "").slice(0, 240) || "Visitor asked the assistant to prepare approval.";
     this.run.status = "awaiting_approval";
@@ -181,6 +194,9 @@ class PipelineStore {
     const gate = this.run.stages.approve;
     if (gate.status === "approved") {
       return { ok: false, reason: "Already approved in this tab.", field: "status" };
+    }
+    if (gate.status === "rejected") {
+      return { ok: false, reason: "This run was rejected in this tab. Reset the demo to start over.", field: "status" };
     }
     if (!expectedHash || expectedHash !== gate.required_hash) {
       return {
@@ -240,26 +256,54 @@ export class App {
   static page = new PipelineStore();
 }
 
+// Only lowercase words may become CSS classes; anything else falls back to "unknown".
+function cssToken(value) {
+  return /^[a-z_-]{1,32}$/.test(String(value)) ? String(value) : "unknown";
+}
+
+function element(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text !== undefined) {
+    el.textContent = text;
+  }
+  if (className) {
+    el.className = className;
+  }
+  return el;
+}
+
 function renderBoard(state) {
   const board = document.querySelector("#stage-board");
   const meta = document.querySelector("#run-meta");
   const evidence = document.querySelector("#evidence-list");
+  const warning = document.querySelector("#pack-warning");
   if (!board || !meta || !evidence) {
     return;
   }
   meta.textContent = `run ${state.run.run_id} · ${state.run.status} · v${state.version} · ${state.pack_source}`;
-  board.innerHTML = "";
+  if (warning) {
+    warning.hidden = state.pack_state !== "fallback";
+  }
+
+  // Hashes and summaries are rendered as text nodes only (never innerHTML).
+  board.replaceChildren();
   for (const name of state.site.stages) {
     const stage = state.run.stages[name];
-    const card = document.createElement("article");
-    card.className = `stage stage-${stage.status}`;
-    card.innerHTML = `<h3>${name}</h3><p class="status">${stage.status}</p><p class="hash">${stage.artifact_hash || stage.required_hash || "—"}</p>`;
+    const card = element("article", undefined, `stage stage-${cssToken(stage.status)}`);
+    card.append(
+      element("h3", name),
+      element("p", stage.status, "status"),
+      element("p", stage.artifact_hash || stage.required_hash || "—", "hash"),
+    );
     board.appendChild(card);
   }
+
   const items = App.page.listEvidence().evidence;
-  evidence.innerHTML = items
-    .map((item) => `<li><strong>${item.stage}</strong> · ${item.status}<br><code>${item.artifact_hash || "—"}</code></li>`)
-    .join("");
+  evidence.replaceChildren(...items.map((item) => {
+    const li = element("li");
+    li.append(element("strong", item.stage), document.createTextNode(` · ${item.status}`), element("br"), element("code", item.artifact_hash || "—"));
+    return li;
+  }));
 }
 
 document.addEventListener("DOMContentLoaded", () => {

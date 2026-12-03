@@ -22,6 +22,8 @@ Evidence Gate turns AI Pipeline’s offline, hash-locked delivery loop into an O
 2. Expand AI model settings → already connected via Otari (or Connect once).
 3. Ask: “List the evidence hashes.” Show SHA-256 from the real offline judge demo.
 4. Ask: “Approve the gate with the required hash.” Confirm the browser dialog. Board → approved.
+   - Say it out loud: this approval is private to this tab. Peers calling `get_pipeline_state` / `list_evidence` still read the published pack (`scope: published-pack`, status `awaiting_approval`).
+   - Reject and reset also ask for confirmation first; a rejected run cannot be approved until reset.
 5. Ask: “Ask Deadline Desk which AI hackathons close soon.” Accept peer consent. Show partner answer.
 6. (Optional) Ask RungLab to validate the manifest. Close with: “Evidence before trust; host never pays for LLM calls.”
 

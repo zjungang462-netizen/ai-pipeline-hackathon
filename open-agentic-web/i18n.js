@@ -16,7 +16,9 @@ const STRINGS = {
     evidenceLead: "Public facts other agents may read through the action bridge once peers are linked.",
     assistantTitle: "Ask Evidence Gate",
     assistantLead:
-      "Ask about stages, hashes, and the pending approval. Irreversible approve calls require your confirmation in the browser.",
+      "Ask about stages, hashes, and the pending approval. Approve, reject, and reset each ask for your confirmation in the browser first.",
+    packWarning:
+      "Evidence pack failed to load. The board shows placeholder fingerprints (not SHA-256), not real judge evidence.",
     assistantNote:
       "Your messages and this page's demo data go to the LLM provider you choose below. This site does not pay for model calls.",
     connecting: "Connecting the assistant…",
@@ -41,7 +43,8 @@ const STRINGS = {
     evidenceTitle: "证据列表",
     evidenceLead: "其它 agent 站点经 action bridge 可读的公开事实。",
     assistantTitle: "询问 Evidence Gate",
-    assistantLead: "可询问阶段、哈希与待审批项。不可逆批准会先弹出浏览器确认。",
+    assistantLead: "可询问阶段、哈希与待审批项。批准、拒绝、重置都会先弹出浏览器确认。",
+    packWarning: "证据包加载失败：看板显示的是占位指纹（非 SHA-256），不是真实评审证据。",
     assistantNote: "消息与本页演示数据会发往你选择的 LLM 提供商。本站不代付模型费用。",
     connecting: "正在连接助手…",
     settings: "AI 模型设置",

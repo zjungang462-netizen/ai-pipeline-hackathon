@@ -20,7 +20,7 @@
 1. **公网 HTTPS（主站）**：https://evidence-gate-oaw.netlify.app/（HSTS + CORS `*` on public JSON）  
 2. **镜像**：https://zjungang462-netizen.github.io/ai-pipeline-hackathon/（评审请用 Netlify）  
 3. **BYOK**：Otari 已连通  
-4. **审批闭环**：`approve_stage` = `irreversible`，浏览器确认后 `approve → approved`  
+4. **审批闭环**：`approve_stage` / `reject_stage` / `reset_demo` = `irreversible`，浏览器确认后执行（`approve → approved`；拒绝后不可再批准，需重置）。bridge 只读已发布证据包，不反映访客页内的批准状态  
 5. **Peer**：Deadline Desk 出站调用成功；RungLab Trust Peer 已接入  
 6. **真证据包**：`evidence/judge-smoke.json`（离线 `verify_judge_demo` SHA-256）  
 7. **双语**：页头 `中文/EN` 切换（`i18n.js`）  

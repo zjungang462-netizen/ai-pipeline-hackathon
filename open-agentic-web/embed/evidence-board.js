@@ -23,20 +23,34 @@ export async function mountEvidenceBoard(selector, options = {}) {
   const stages = pack.stages || {};
   const order = options.stages || ["report", "code", "test", "review", "approve"];
 
-  host.innerHTML = "";
+  // Built with DOM APIs only: pack fields are data and are never parsed as HTML.
+  const text = (tag, value, className) => {
+    const el = document.createElement(tag);
+    el.textContent = value;
+    if (className) el.className = className;
+    return el;
+  };
+  const token = (value) => (/^[a-z_-]{1,32}$/.test(String(value)) ? String(value) : "unknown");
+
+  host.replaceChildren();
   host.classList.add("eg-board");
-  const meta = document.createElement("p");
-  meta.className = "eg-meta";
-  meta.textContent = `run ${pack.run_id || "—"} · ${pack.status || "—"} · ${pack.source || ""}`;
-  host.appendChild(meta);
+  host.appendChild(text(
+    "p",
+    `run ${pack.run_id || "—"} · ${pack.status || "—"} · ${pack.source || ""}`,
+    "eg-meta",
+  ));
 
   const grid = document.createElement("div");
   grid.className = "eg-grid";
   for (const name of order) {
     const stage = stages[name] || { status: "unknown" };
     const card = document.createElement("article");
-    card.className = `eg-stage eg-${stage.status || "unknown"}`;
-    card.innerHTML = `<h3>${name}</h3><p class="eg-status">${stage.status || "unknown"}</p><p class="eg-hash">${stage.artifact_hash || stage.required_hash || "—"}</p>`;
+    card.className = `eg-stage eg-${token(stage.status || "unknown")}`;
+    card.append(
+      text("h3", name),
+      text("p", stage.status || "unknown", "eg-status"),
+      text("p", stage.artifact_hash || stage.required_hash || "—", "eg-hash"),
+    );
     grid.appendChild(card);
   }
   host.appendChild(grid);
