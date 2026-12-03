@@ -39,7 +39,15 @@ Evidence Gate turns AI Pipeline’s offline, hash-locked delivery loop into an O
 
 HTML/CSS/JS, nsDeploy browser runtime (Apache-2.0), Neuro SAN-style network JSON, Otari BYOK, AI Pipeline agent-orchestrator evidence export.
 
+## Otari usage (DevPost field)
+
+- **Otari account email:** `<fill in before submitting: the email of the Otari account used to connect>`
+- **Using Otari:** We use Otari for visitor BYOK. "Connect with Otari" signs the visitor in with OAuth (PKCE) and gets a spend-limited key for this site, so the site itself never pays for model calls. The demo model is `alibaba/qwen3.8-flash`.
+- **Problem we hit:** The Otari key is stored only in the browser that authorized it, per site origin. A key approved on one device or on a localhost test address does not carry over to the public site, so we had to re-authorize during testing.
+- **How it could improve:** Let a visitor reuse an existing Otari authorization across origins and devices (for example after a single sign-in), and show the key's remaining limit and expiry on the same page.
+
 ## What YOU still must do
 
 1. Record the YouTube video with your own voice (contest forbids AI-narrated demo).  
-2. Submit on DevPost with the URLs above (primary site is already on Netlify with inbound CORS).
+2. Fill in the Otari account email above and confirm the "problem we hit" sentence matches your experience.  
+3. Submit on DevPost with the URLs above (primary site is already on Netlify with inbound CORS).
