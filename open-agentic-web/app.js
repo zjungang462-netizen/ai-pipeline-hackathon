@@ -280,10 +280,17 @@ function renderBoard(state) {
   if (!board || !meta || !evidence) {
     return;
   }
-  meta.textContent = `run ${state.run.run_id} · ${state.run.status} · v${state.version} · ${state.pack_source}`;
   if (warning) {
     warning.hidden = state.pack_state !== "fallback";
   }
+  // Until the published pack answers, show no run data at all (not even placeholders).
+  if (state.pack_state === "loading") {
+    meta.textContent = "Loading evidence pack…";
+    board.replaceChildren();
+    evidence.replaceChildren();
+    return;
+  }
+  meta.textContent = `run ${state.run.run_id} · ${state.run.status} · v${state.version} · ${state.pack_source}`;
 
   // Hashes and summaries are rendered as text nodes only (never innerHTML).
   board.replaceChildren();
