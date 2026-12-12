@@ -42,7 +42,7 @@ HTML/CSS/JS, nsDeploy browser runtime (Apache-2.0), Neuro SAN-style network JSON
 ## Otari usage (DevPost field)
 
 - **Otari account email:** `zjungang462@gmail.com`
-- **Using Otari:** We use Otari for visitor BYOK. "Connect with Otari" signs the visitor in with OAuth (PKCE) and gets a spend-limited key for this site, so the site itself never pays for model calls. The demo model is `alibaba/qwen3.8-flash`.
+- **Using Otari:** We use Otari for visitor BYOK. "Connect with Otari" signs the visitor in with OAuth (PKCE) and gets a spend-limited key for this site, so the site itself never pays for model calls. The demo model is `deepseek/deepseek-v3.2`.
 - **Problem we hit:** The Otari key is stored only in the browser that authorized it, per site origin. A key approved on one device or on a localhost test address does not carry over to the public site, so we had to re-authorize during testing.
 - **How it could improve:** Let a visitor reuse an existing Otari authorization across origins and devices (for example after a single sign-in), and show the key's remaining limit and expiry on the same page.
 
