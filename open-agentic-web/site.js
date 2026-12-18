@@ -132,10 +132,6 @@ export class AssistantMount {
   }
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => {
-    AssistantMount.start();
-  });
-} else {
-  AssistantMount.start();
-}
+// Top-level await keeps module evaluation (and window.onload) open until the
+// runtime mounts #ns-key / #ns-input, eliminating slow-network layout races.
+await AssistantMount.start();
