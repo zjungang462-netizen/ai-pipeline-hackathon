@@ -1,4 +1,5 @@
 import { App } from "./app.js";
+import { boot } from "./runtime/index.js";
 
 /**
  * Boots the nsDeploy browser runtime against this folder's manifest and actions.
@@ -34,7 +35,6 @@ export class AssistantMount {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
-      const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
@@ -46,6 +46,7 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
+      status.removeAttribute("data-i18n");
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Open AI model settings below."
         : "Assistant connected to this Evidence Gate page.";
@@ -55,6 +56,7 @@ export class AssistantMount {
       }
       return booted.engine;
     } catch (error) {
+      status.removeAttribute("data-i18n");
       status.textContent = "Assistant could not load. The board and evidence list still work.";
       console.error("Assistant startup failed", error);
       return null;
@@ -130,6 +132,10 @@ export class AssistantMount {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    AssistantMount.start();
+  });
+} else {
   AssistantMount.start();
-});
+}
