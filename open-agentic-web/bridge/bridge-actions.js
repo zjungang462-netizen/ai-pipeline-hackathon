@@ -43,7 +43,7 @@ class BridgeActions {
   }
 
   static async loadPack() {
-    const res = await fetch(BridgeActions.EVIDENCE, { cache: "no-store" });
+    const res = await fetch(BridgeActions.EVIDENCE, { cache: "no-store", credentials: "omit" });
     if (!res.ok) {
       throw new Error(`Evidence pack answered ${res.status}.`);
     }
@@ -101,7 +101,7 @@ class BridgeActions {
     if (typeof DOMParser === "undefined") {
       throw new Error("Reading the site's page needs a browser.");
     }
-    const response = await fetch(url);
+    const response = await fetch(url, { credentials: "omit" });
     if (!response.ok) {
       throw new Error(`The site's page answered ${response.status}.`);
     }

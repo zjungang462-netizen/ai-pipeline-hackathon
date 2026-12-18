@@ -92,7 +92,7 @@ class PipelineStore {
   async loadEvidencePack() {
     try {
       const url = new URL("./evidence/judge-smoke.json", import.meta.url).href;
-      const res = await fetch(url, { cache: "no-store" });
+      const res = await fetch(url, { cache: "no-store", credentials: "omit" });
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }

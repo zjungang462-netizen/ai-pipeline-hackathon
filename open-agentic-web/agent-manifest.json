@@ -5,12 +5,13 @@
       "name": "evidence_gate",
       "front_man": "evidence_gate_assistant",
       "hocon": "./evidence_gate.network.json",
-      "description": "Inspect a browser-local evidence-first demo pipeline, compare stage hashes, and approve or reject with visitor confirmation. Can ask Deadline Desk and RungLab Trust Peer after consent.",
+      "description": "Three-agent evidence-first delivery gate with least-privilege separation: coordinator & consented peer hub (evidence_gate_assistant), read-only auditor (evidence_auditor), and hash-locked browser-confirmed gatekeeper (gate_approver).",
       "tags": [
         "agentified-website",
         "governance",
         "evidence",
-        "approval"
+        "approval",
+        "security"
       ],
       "sample_queries": [
         "What stages does this demo run have?",
